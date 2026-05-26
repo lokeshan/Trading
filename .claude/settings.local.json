@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir E:\\\\OtherClaude\\\\Trading)",
+      "PowerShell(python --version)",
+      "PowerShell(ffmpeg -version 2>&1)",
+      "PowerShell(pip --version)",
+      "PowerShell(Get-ChildItem E:\\\\OtherClaude\\\\Trading -Recurse -File | Where-Object { $_.FullName -notmatch '\\\\.gitkeep$' } | Select-Object @{N='Path';E={$_.FullName.Replace\\('E:\\\\OtherClaude\\\\Trading\\\\',''\\)}}, @{N='KB';E={[math]::Round\\($_.Length/1KB,1\\)}} | Sort-Object Path | Format-Table -AutoSize)",
+      "Bash(mkdir -p E:/OtherClaude/Trading/.claude/commands)",
+      "PowerShell($env:Path = [System.Environment]::GetEnvironmentVariable\\('Path','Machine'\\) + ';' + [System.Environment]::GetEnvironmentVariable\\('Path','User'\\); where.exe ffmpeg 2>&1 | Select-Object -First 1; where.exe tesseract 2>&1 | Select-Object -First 1)",
+      "PowerShell($ffprobe = 'C:\\\\Users\\\\lokes\\\\AppData\\\\Local\\\\Microsoft\\\\WinGet\\\\Packages\\\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\\\ffmpeg-8.1.1-full_build\\\\bin\\\\ffprobe.exe'; & $ffprobe -v error -show_entries format=duration,bit_rate,size -show_entries stream=codec_type,codec_name,width,height -of default=noprint_wrappers=1 'E:\\\\OtherClaude\\\\Trading\\\\videos\\\\trading_lesson_01.mp4')",
+      "Bash(wc -l english.txt)",
+      "Bash(wc -l transcripts/english.txt)"
+    ]
+  }
+}

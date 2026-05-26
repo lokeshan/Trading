@@ -1,0 +1,83 @@
+# Trading Video Analysis Agent — main config
+# All paths are relative to the project root unless absolute.
+
+paths:
+  videos_dir: "C:\\Users\\lokes\\Downloads\\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App"   # Unigram (Telegram) auto-download folder
+  output_dir: output                        # per-video output folders go here
+  models_dir: models                        # local Whisper / vision model cache
+  tools_dir: tools                          # bundled ffmpeg / tesseract if not on PATH
+
+# ---------- Transcription (faster-whisper) ----------
+transcription:
+  # Whisper model size. Trade-off: quality vs speed vs disk.
+  #   tiny    ~75MB    very fast, weak Hindi
+  #   base    ~142MB   fast, weak-to-OK Hindi
+  #   small   ~466MB   reasonable Hindi, CPU-friendly  <-- good default
+  #   medium  ~1.5GB   strong Hindi, slow on CPU, fine on GPU
+  #   large-v3 ~2.9GB  best Hindi quality, needs GPU for reasonable speed
+  model: small
+  device: auto                # auto | cpu | cuda
+  compute_type: auto          # auto | int8 | int8_float16 | float16 | float32
+  source_language: hi         # ISO code. Hindi = "hi". Set null for auto-detect.
+  beam_size: 5
+  vad_filter: true            # voice-activity detection — skips silence, much faster
+  word_timestamps: true       # needed for aligning frames to transcript
+
+# ---------- Frame extraction (ffmpeg) ----------
+frames:
+  # strategy:
+  #   interval     -> one frame every N seconds (simple, predictable)
+  #   scene        -> frames at scene changes (better for slide-heavy videos)
+  #   hybrid       -> both, deduplicated
+  strategy: hybrid
+  interval_seconds: 15        # for interval / hybrid mode
+  scene_threshold: 0.30       # 0.0-1.0, lower = more frames captured on scene change
+  max_frames_per_video: 400   # safety cap
+  output_format: jpg
+  jpeg_quality: 4             # ffmpeg q:v scale 2-31, lower is higher quality
+
+# ---------- OCR (Tesseract) ----------
+ocr:
+  enabled: true
+  # Tesseract language packs. eng+hin handles English text AND Hindi on screen.
+  languages: eng+hin
+  # Preprocess frames before OCR (grayscale, upscale). Slower but better hit rate.
+  preprocess: true
+  # Skip OCR text shorter than this (filters noise from logos, single chars)
+  min_text_length: 4
+
+# ---------- Vision LLM (Ollama LLaVA) — OPTIONAL ----------
+# Set enabled: false to skip vision analysis entirely. Pipeline still works
+# with transcript + OCR alone, which is usually enough for trading-lecture content.
+vision:
+  enabled: false
+  ollama_host: http://localhost:11434
+  model: llava:7b             # llava:7b (4.5GB) | llava:13b (8GB) | bakllava
+  # Run vision on every Nth frame to keep cost bounded (it is slow locally)
+  every_nth_frame: 3
+  prompt: |
+    You are analyzing a frame from a Hindi trading-education video. In 2-3
+    sentences, describe what is shown on screen — chart type, candlestick
+    patterns, indicators (RSI/MACD/MA), drawn lines (support/resistance/trend),
+    text overlays, and any specific price levels or symbols. Be concrete.
+    If the frame shows only the instructor / a generic slide / unrelated UI,
+    say "Non-chart frame: <brief>".
+
+# ---------- Report generation ----------
+report:
+  # Section the report by chunking the transcript on silence / topic shift.
+  # Each section gets: Hindi snippet, English snippet, frames in that window,
+  # OCR text, and any detected trading concepts.
+  section_target_seconds: 90   # try to make each section ~this long
+  include_hindi: true
+  include_english: true
+  include_frame_thumbnails: true
+  # Embed frames in MD with relative paths so the report opens correctly
+  # when moved together with the output folder.
+  embed_frames_as: relative    # relative | absolute | none
+
+# ---------- Pipeline behavior ----------
+pipeline:
+  skip_existing: true          # don't redo steps whose output already exists
+  parallel_videos: 1           # set higher only if you have a GPU
+  log_level: INFO              # DEBUG | INFO | WARNING | ERROR

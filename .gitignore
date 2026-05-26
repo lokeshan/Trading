@@ -1,0 +1,32 @@
+# Inputs & outputs (videos are large, outputs are derived)
+videos/*
+!videos/.gitkeep
+output/*
+!output/.gitkeep
+
+# Local model cache (multi-GB)
+models/
+tools/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.python-version
+
+# Env / secrets
+.env
+.env.local
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Pipeline run logs (local, not source)
+*.log
+setup.log
+pipeline*.log

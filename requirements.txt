@@ -1,0 +1,26 @@
+# Trading Video Analysis Agent — Python deps
+# Install with: pip install -r requirements.txt
+#
+# Constraints kept loose so this works across Python 3.10–3.14.
+# numpy MUST be >=2.2 for Python 3.14 wheels.
+
+faster-whisper>=1.0.3
+
+ffmpeg-python>=0.2.0
+opencv-python>=4.10.0.84
+numpy>=2.2.0
+
+pytesseract>=0.3.13
+Pillow>=10.4.0
+
+# Optional vision LLM (Ollama HTTP client). Pure Python.
+ollama>=0.3.3
+
+# CLI / UX
+typer>=0.12.5
+rich>=13.8.1
+pyyaml>=6.0.2
+python-dotenv>=1.0.1
+tqdm>=4.66.5
+
+regex>=2024.9.11
